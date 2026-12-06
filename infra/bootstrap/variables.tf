@@ -21,8 +21,8 @@ variable "github_repository_with_ids" {
     The same repository in GitHub's immutable-ID subject format, owner@<owner_id>/repo@<repo_id>.
     Get the IDs with: gh api repos/OWNER/REPO --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
   EOT
-  type    = string
-  default = "kc3@3487529/rntn-sentiment@1485331743"
+  type        = string
+  default     = "kc3@3487529/rntn-sentiment@1485331743"
 }
 
 variable "state_bucket_name" {
