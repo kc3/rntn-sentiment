@@ -95,13 +95,18 @@ data "aws_iam_policy_document" "trust" {
       values   = ["sts.amazonaws.com"]
     }
     # Only the deploy job (GitHub environment "production") and main-branch CI may assume it.
+    # GitHub now puts immutable owner/repo IDs in the subject
+    # ("repo:kc3@3487529/rntn-sentiment@1485331743:..."); the name-only form is kept for
+    # repos that still issue the legacy subject.
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values = [
-        "repo:${var.github_repository}:environment:production",
-        "repo:${var.github_repository}:ref:refs/heads/main",
-      ]
+      values = flatten([
+        for repo in compact([var.github_repository, var.github_repository_with_ids]) : [
+          "repo:${repo}:environment:production",
+          "repo:${repo}:ref:refs/heads/main",
+        ]
+      ])
     }
   }
 }
