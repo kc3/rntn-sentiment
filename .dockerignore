@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/rntn_sentiment/**
+!models/rntn.npz
+**/__pycache__

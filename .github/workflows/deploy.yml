@@ -1,0 +1,92 @@
+name: Deploy
+
+# Deploys on version tags (git tag v1.0.0 && git push --tags) or by hand.
+# Needs repository variables from `terraform output github_variables` in infra/bootstrap:
+#   AWS_REGION, AWS_ROLE_ARN, TF_STATE_BUCKET   and optionally ALERT_EMAIL
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # GitHub OIDC -> AWS, no stored keys
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.out.outputs.url }}
+    env:
+      TF_IN_AUTOMATION: "1"
+      TF_VAR_region: ${{ vars.AWS_REGION }}
+      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+      TF_VAR_image_tag: ${{ github.sha }}
+    defaults:
+      run:
+        working-directory: infra/app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: terraform init
+        run: >
+          terraform init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+
+      - name: Create the ECR repository first (the Lambda needs an image to exist)
+        run: terraform apply -input=false -auto-approve -target=aws_ecr_repository.app
+
+      - id: ecr
+        run: echo "url=$(terraform output -raw ecr_repository_url 2>/dev/null || terraform state show -no-color aws_ecr_repository.app | awk -F'"' '/repository_url/ {print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the Lambda image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: lambda
+          push: true
+          provenance: false # Lambda rejects OCI image indexes
+          tags: ${{ steps.ecr.outputs.url }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: terraform apply
+        run: terraform apply -input=false -auto-approve
+
+      - id: out
+        run: |
+          echo "url=$(terraform output -raw url)" >> "$GITHUB_OUTPUT"
+          echo "bucket=$(terraform output -raw site_bucket)" >> "$GITHUB_OUTPUT"
+          echo "distribution=$(terraform output -raw distribution_id)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the static site
+        working-directory: src/rntn_sentiment/api/static
+        run: |
+          aws s3 sync . "s3://${{ steps.out.outputs.bucket }}/" --delete --cache-control "public, max-age=300"
+          aws cloudfront create-invalidation --distribution-id "${{ steps.out.outputs.distribution }}" --paths "/*"
+
+      - name: Smoke test the live URL
+        working-directory: .
+        run: python3 scripts/lambda_smoke_test.py "${{ steps.out.outputs.url }}" --http
+
+      - name: Summary
+        run: echo "Deployed ${{ github.ref_name }} to ${{ steps.out.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"

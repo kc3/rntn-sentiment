@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --extra serve --extra lambda
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    env:
+      STANZA_RESOURCES_DIR: ${{ github.workspace }}/.stanza
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --extra serve --extra lambda --extra train --extra parser
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/sst
+            .stanza
+          key: data-sst-stanza-${{ hashFiles('uv.lock') }}
+      - run: uv run rntn download-data
+      - run: uv run rntn download-parser
+      - name: Tests (incl. 2019 parity, short training run, Stanza end to end)
+        run: uv run pytest --runslow --cov=rntn_sentiment --cov-report=term-missing
+      - name: Served model scores what the README claims
+        run: |
+          uv run rntn evaluate -m models/rntn.npz --name ci-check --no-save | tee eval.txt
+          python - <<'EOF'
+          import json, re
+          claimed = json.load(open("results/rntn.json"))
+          line = open("eval.txt").read()
+          root = float(re.search(r"root acc ([0-9.]+)", line).group(1))
+          assert abs(root - claimed["root"]["accuracy"]) < 1e-3, (root, claimed["root"]["accuracy"])
+          print("ok")
+          EOF
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive -diff infra
+      - run: terraform -chdir=infra/bootstrap init -backend=false && terraform -chdir=infra/bootstrap validate
+      - run: terraform -chdir=infra/app init -backend=false && terraform -chdir=infra/app validate
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build Lambda image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: lambda
+          load: true
+          provenance: false
+          tags: rntn-sentiment:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test through the Lambda runtime interface emulator
+        run: |
+          docker run -d --name app -p 9000:8080 rntn-sentiment:ci
+          python3 scripts/lambda_smoke_test.py http://localhost:9000/2015-03-31/functions/function/invocations
+      - if: failure()
+        run: docker logs app

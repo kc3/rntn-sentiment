@@ -1,0 +1,40 @@
+name: Transformer baseline
+
+# Fine-tunes DistilBERT on SST-5 phrases on a GitHub CPU runner (~1 hour), then commits
+# results/transformer-*.json and the regenerated README table back to main.
+on:
+  workflow_dispatch:
+    inputs:
+      model_name:
+        description: Hugging Face model id
+        default: distilbert-base-uncased
+      epochs:
+        default: "2"
+      max_train_phrases:
+        default: "60000"
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --extra transformer
+      - run: uv run rntn download-data
+      - run: >
+          uv run rntn baseline-transformer
+          --model-name "${{ inputs.model_name }}"
+          --epochs ${{ inputs.epochs }}
+          --max-train-phrases ${{ inputs.max_train_phrases }}
+      - run: uv run rntn report
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results README.md
+          git commit -m "Transformer baseline: ${{ inputs.model_name }}" || echo "no changes"
+          git push

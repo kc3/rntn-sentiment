@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RNTN Sentiment Tree</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sentiment, phrase by phrase</h1>
+    <p class="lede">
+      A Recursive Neural Tensor Network (Socher et al., 2013) trained on the Stanford Sentiment
+      Treebank scores every phrase in your sentence, bottom-up, on a five-point scale.
+      Hover a node to see the phrase and its class probabilities.
+    </p>
+  </header>
+
+  <main>
+    <form id="form">
+      <label for="text">Movie review</label>
+      <textarea id="text" maxlength="1000" rows="3" required>The acting is superb, but the plot is not very interesting.</textarea>
+      <div class="row">
+        <button type="submit" id="submit">Analyze</button>
+        <span class="examples">
+          Try:
+          <button type="button" class="example">Effective but too-tepid biopic.</button>
+          <button type="button" class="example">I didn't hate it, but I wouldn't watch it again.</button>
+          <button type="button" class="example">A gorgeous, witty, seductive movie.</button>
+        </span>
+      </div>
+    </form>
+
+    <section id="result" hidden>
+      <div class="verdict">
+        <span id="label-name"></span>
+        <div id="bars" aria-label="Sentence-level class probabilities"></div>
+      </div>
+      <p id="notes" class="notes"></p>
+      <div id="tree-wrap"><svg id="tree" role="img" aria-label="Sentiment parse tree"></svg></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+    <p id="error" class="error" hidden></p>
+  </main>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+
+  <footer>
+    <a href="https://github.com/kc3/rntn-sentiment">Source on GitHub</a> ·
+    <a href="/api/docs" id="api-docs">API</a>
+  </footer>
+
+  <script src="d3.v7.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

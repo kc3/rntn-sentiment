@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.py[co]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+*.egg-info/
+
+# data and parser models are downloaded (rntn download-data / download-parser)
+data/
+.stanza/
+stanza_resources/
+
+# only the served model and the converted 2019 model are versioned
+models/*
+!models/rntn.npz
+!models/rntn-2019.npz
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.lock.hcl
