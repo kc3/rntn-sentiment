@@ -26,7 +26,8 @@ jobs:
       TF_IN_AUTOMATION: "1"
       TF_VAR_region: ${{ vars.AWS_REGION }}
       TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
-      TF_VAR_image_tag: ${{ github.sha }}
+      # Unique per run: ECR tags are immutable, so re-running a deploy must not reuse a tag.
+      TF_VAR_image_tag: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
     defaults:
       run:
         working-directory: infra/app
@@ -65,7 +66,7 @@ jobs:
           target: lambda
           push: true
           provenance: false # Lambda rejects OCI image indexes
-          tags: ${{ steps.ecr.outputs.url }}:${{ github.sha }}
+          tags: ${{ steps.ecr.outputs.url }}:${{ env.TF_VAR_image_tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
