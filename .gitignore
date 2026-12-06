@@ -10,7 +10,7 @@ dist/
 *.egg-info/
 
 # data and parser models are downloaded (rntn download-data / download-parser)
-data/
+/data/
 .stanza/
 stanza_resources/
 

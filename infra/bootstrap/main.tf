@@ -32,7 +32,7 @@ locals {
   account_id   = data.aws_caller_identity.current.account_id
   state_bucket = coalesce(var.state_bucket_name, "tfstate-${local.account_id}-${var.region}")
   oidc_host    = "token.actions.githubusercontent.com"
-  oidc_arn     = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : (
+  oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : (
     "arn:aws:iam::${local.account_id}:oidc-provider/${local.oidc_host}"
   )
 }
@@ -98,7 +98,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringLike"
       variable = "${local.oidc_host}:sub"
-      values   = [
+      values = [
         "repo:${var.github_repository}:environment:production",
         "repo:${var.github_repository}:ref:refs/heads/main",
       ]
@@ -126,8 +126,8 @@ data "aws_iam_policy_document" "deploy" {
   }
 
   statement {
-    sid       = "AppResources"
-    actions   = ["ecr:*", "lambda:*", "logs:*"]
+    sid     = "AppResources"
+    actions = ["ecr:*", "lambda:*", "logs:*"]
     resources = [
       "arn:aws:ecr:${var.region}:${local.account_id}:repository/${var.name}*",
       "arn:aws:lambda:${var.region}:${local.account_id}:function:${var.name}*",
@@ -148,7 +148,7 @@ data "aws_iam_policy_document" "deploy" {
   }
 
   statement {
-    sid     = "AppRoles"
+    sid = "AppRoles"
     actions = [
       "iam:GetRole", "iam:CreateRole", "iam:DeleteRole", "iam:UpdateRole", "iam:TagRole", "iam:UntagRole",
       "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:ListInstanceProfilesForRole",
