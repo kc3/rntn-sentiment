@@ -35,9 +35,11 @@ phrase in every test tree (82,600).
 | rntn-2019 | 0.374 | 0.321 | 0.665 | 0.684 | Original 2019 TF1 weights, converted to NumPy |
 <!-- results:end -->
 
-The transformer row comes from a manual GitHub Actions run
-([`transformer-baseline.yml`](.github/workflows/transformer-baseline.yml)) and appears once it
-has been run. For reference, the paper reports 45.7% root and 80.7% all-nodes accuracy for the RNTN.
+The transformer row is DistilBERT fine-tuned for 2 epochs on a GitHub CPU runner
+([`transformer-baseline.yml`](.github/workflows/transformer-baseline.yml)). It wins by about
+9 points at sentence level, as you'd expect from a pretrained model. The RNTN gets within about
+2.5 points on phrases with ~150K parameters versus 66M, and it explains each prediction through the
+tree. The paper reports 45.7% root and 80.7% all-nodes accuracy for the RNTN.
 
 ## Architecture
 
