@@ -30,11 +30,21 @@ jobs:
           --model-name "${{ inputs.model_name }}"
           --epochs ${{ inputs.epochs }}
           --max-train-phrases ${{ inputs.max_train_phrases }}
-      - run: uv run rntn report
+      - name: Keep the results even if the commit step fails
+        uses: actions/upload-artifact@v4
+        with:
+          name: transformer-results
+          path: results/transformer-*.json
       - name: Commit results
+        # main may have moved during the ~2 h run: rebase onto it, then rebuild the table.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp results/transformer-*.json /tmp/
+          git stash --include-untracked
+          git pull --rebase origin main
+          cp /tmp/transformer-*.json results/
+          uv run rntn report
           git add results README.md
-          git commit -m "Transformer baseline: ${{ inputs.model_name }}" || echo "no changes"
-          git push
+          git commit -m "Transformer baseline: ${{ inputs.model_name }}" || { echo "no changes"; exit 0; }
+          git push origin HEAD:main

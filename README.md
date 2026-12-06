@@ -29,6 +29,7 @@ phrase in every test tree (82,600).
 <!-- results:start -->
 | Model | Root acc. | Root macro-F1 | All-nodes acc. | All-nodes weighted-F1 | Notes |
 |---|---:|---:|---:|---:|---|
+| transformer-distilbert-base-uncased | 0.532 | 0.517 | 0.810 | 0.808 | 2 epochs on 60,000 train phrases, CPU |
 | rntn | 0.443 | 0.423 | 0.785 | 0.783 | Retrained 2026 (PyTorch), served with NumPy; seed 13, best of 2 seeds on dev |
 | naive-bayes | 0.377 | 0.364 | 0.739 | 0.700 | Unigram+bigram counts, trained on all train phrases |
 | rntn-2019 | 0.374 | 0.321 | 0.665 | 0.684 | Original 2019 TF1 weights, converted to NumPy |

@@ -1,0 +1,21 @@
+{
+  "model": "transformer-distilbert-base-uncased",
+  "all_nodes": {
+    "n": 82600,
+    "accuracy": 0.81,
+    "macro_f1": null,
+    "weighted_f1": 0.8077,
+    "log_loss": null,
+    "confusion": null
+  },
+  "root": {
+    "n": 2210,
+    "accuracy": 0.5321,
+    "macro_f1": 0.517,
+    "weighted_f1": null,
+    "log_loss": null,
+    "confusion": null
+  },
+  "notes": "2 epochs on 60,000 train phrases, CPU",
+  "source": "Recovered from the log of Actions run 47658833875 (its commit step failed); fields that run did not print are null."
+}
