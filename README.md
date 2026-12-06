@@ -12,6 +12,11 @@ can see negation flip *"good"* into *"not good"*.
 **Live demo: https://d2nukg0ispry6u.cloudfront.net**. It parses your text, runs the model, and
 draws the tree with each node colored by its predicted sentiment.
 
+![Demo: "This film is not good." The model rates "good" positive (3), but "not good" and the whole sentence negative (1).](docs/demo-negation.png)
+
+*"good" on its own is positive (3); the tensor composition with "not" flips the phrase, and the
+sentence, to negative (1).*
+
 This is a 2026 rebuild of my 2019 Springboard capstone
 ([original code](https://github.com/kc3/Springboard/tree/master/capstone_1)). See
 [What changed since 2019](#what-changed-since-2019).
