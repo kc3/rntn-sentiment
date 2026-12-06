@@ -9,8 +9,8 @@ Stanford Sentiment Treebank. The network composes word vectors bottom-up through
 parse tree, so it predicts sentiment for **every phrase**, not just the whole sentence, and it
 can see negation flip *"good"* into *"not good"*.
 
-The demo parses your text, runs the model, and draws the tree with each node colored by its
-predicted sentiment.
+**Live demo: https://d2nukg0ispry6u.cloudfront.net**. It parses your text, runs the model, and
+draws the tree with each node colored by its predicted sentiment.
 
 This is a 2026 rebuild of my 2019 Springboard capstone
 ([original code](https://github.com/kc3/Springboard/tree/master/capstone_1)). See
