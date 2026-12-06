@@ -36,11 +36,8 @@ jobs:
       - run: uv sync --frozen --extra serve --extra lambda --extra train --extra parser
       - uses: actions/cache@v4
         with:
-          path: |
-            data/sst
-            .stanza
-          key: data-sst-stanza-${{ hashFiles('uv.lock') }}
-      - run: uv run rntn download-data
+          path: .stanza
+          key: stanza-${{ hashFiles('uv.lock') }}
       - run: uv run rntn download-parser
       - name: Tests (incl. 2019 parity, short training run, Stanza end to end)
         run: uv run pytest --runslow --cov=rntn_sentiment --cov-report=term-missing

@@ -1,7 +1,8 @@
 """Stanford Sentiment Treebank (SST-5) loading.
 
-The PTB-format trees are downloaded once from the Stanford NLP site and cached under
-``$RNTN_DATA_DIR`` (default ``./data/sst``).
+The PTB-format trees ship with the repository in ``data/sst`` (they are small, and the
+Stanford download site is often unreachable from CI). ``download()`` refetches them from
+Stanford into ``$RNTN_DATA_DIR`` if they are missing.
 """
 
 from __future__ import annotations

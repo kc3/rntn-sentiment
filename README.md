@@ -60,7 +60,7 @@ flowchart LR
 
 ```bash
 make setup          # uv sync + pre-commit
-make data parser    # SST trees + Stanza English models
+make parser         # Stanza English models (SST trees ship in data/sst)
 make serve          # http://127.0.0.1:8000
 ```
 
@@ -129,7 +129,7 @@ scripts/               2019 weight conversion, Lambda smoke test
 | Flask in debug mode, model reloaded on every request | FastAPI, model loaded once, typed API |
 | Per-dimension Python loop for the tensor term | One `einsum` per tree level across the whole batch |
 | Unknown words mapped to the last vocabulary column (a silent bug in the NumPy path) | Explicit all-zero UNK row |
-| Windows `pip freeze` requirements; data and checkpoints in git | `pyproject.toml` + `uv.lock`; data downloaded on demand |
+| Windows `pip freeze` requirements; 36 MB of processed data and checkpoints in git | `pyproject.toml` + `uv.lock`; only the raw SST trees (2.9 MB) and two 3 MB models are versioned |
 | No CI, no deployment | GitHub Actions, Terraform, AWS Lambda behind CloudFront |
 
 The 2019 weights are kept in `models/rntn-2019.npz`. A test checks that they still reproduce the

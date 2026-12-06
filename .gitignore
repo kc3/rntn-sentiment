@@ -9,8 +9,10 @@ htmlcov/
 dist/
 *.egg-info/
 
-# data and parser models are downloaded (rntn download-data / download-parser)
-/data/
+# SST trees are vendored in data/sst (2.9 MB, the Stanford mirror is unreliable from CI);
+# parser models are downloaded with `rntn download-parser`
+/data/*
+!/data/sst/
 .stanza/
 stanza_resources/
 
