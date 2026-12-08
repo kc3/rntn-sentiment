@@ -27,3 +27,6 @@ models/*
 *.tfstate.*
 *.tfplan
 .terraform.lock.hcl
+
+# local variable files (may hold your email)
+*.tfvars
