@@ -20,12 +20,13 @@ variable "lambda_memory_mb" {
 }
 
 variable "alert_email" {
-  description = "Budget alert recipient. Empty = no budget."
+  description = "Project budget alert recipient. Empty = no budget."
   type        = string
   default     = ""
 }
 
 variable "monthly_budget_usd" {
-  type    = number
-  default = 5
+  description = "Monthly limit for resources tagged project=<name>."
+  type        = number
+  default     = 5
 }

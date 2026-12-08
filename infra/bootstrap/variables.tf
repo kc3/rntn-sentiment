@@ -36,3 +36,15 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "alert_email" {
+  description = "Recipient of the account-wide budget alerts. Empty = no account budget."
+  type        = string
+  default     = ""
+}
+
+variable "account_budget_usd" {
+  description = "Monthly limit for the whole AWS account (all projects together)."
+  type        = number
+  default     = 20
+}

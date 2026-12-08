@@ -169,3 +169,32 @@ resource "aws_iam_role_policy" "deploy" {
   role   = aws_iam_role.deploy.id
   policy = data.aws_iam_policy_document.deploy.json
 }
+
+# ---------------------------------------------------------------------------
+# Account-wide cost backstop (catches untagged and hand-made resources)
+# ---------------------------------------------------------------------------
+
+resource "aws_budgets_budget" "account" {
+  count        = var.alert_email == "" ? 0 : 1
+  name         = "account-monthly"
+  budget_type  = "COST"
+  limit_amount = tostring(var.account_budget_usd)
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.alert_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.alert_email]
+  }
+}

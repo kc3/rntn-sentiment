@@ -261,8 +261,9 @@ resource "aws_cloudfront_distribution" "site" {
 # Cost guardrail
 # ---------------------------------------------------------------------------
 
-# Account-wide on purpose: a personal portfolio account should alert on any spend,
-# and tag-filtered budgets only work after activating cost allocation tags in Billing.
+# Counts only resources tagged project=<name> (every resource here gets it via default_tags).
+# Requires the "project" cost allocation tag to be activated in Billing. The account-wide
+# backstop budget lives in infra/bootstrap.
 resource "aws_budgets_budget" "monthly" {
   count        = var.alert_email == "" ? 0 : 1
   name         = "${var.name}-monthly"
@@ -270,6 +271,11 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = tostring(var.monthly_budget_usd)
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  cost_filter {
+    name   = "TagKeyValue"
+    values = [format("user:project$%s", var.name)]
+  }
 
   notification {
     comparison_operator        = "GREATER_THAN"
