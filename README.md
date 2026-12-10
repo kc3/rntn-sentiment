@@ -18,7 +18,7 @@ draws the tree with each node colored by its predicted sentiment.
 sentence, to negative (1).*
 
 This is a 2026 rebuild of my 2019 Springboard capstone
-([original code](https://github.com/kc3/Springboard/tree/master/capstone_1)). See
+([original code](https://github.com/kc3/Springboard/tree/v0-springboard-2019/capstone_1)). See
 [What changed since 2019](#what-changed-since-2019).
 
 ## Results
