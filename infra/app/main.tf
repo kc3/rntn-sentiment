@@ -263,7 +263,7 @@ resource "aws_cloudfront_distribution" "site" {
 
 # Counts only resources tagged project=<name> (every resource here gets it via default_tags).
 # Requires the "project" cost allocation tag to be activated in Billing. The account-wide
-# backstop budget lives in infra/bootstrap.
+# backstop is a separate budget managed outside this repo.
 resource "aws_budgets_budget" "monthly" {
   count        = var.alert_email == "" ? 0 : 1
   name         = "${var.name}-monthly"
