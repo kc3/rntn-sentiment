@@ -54,6 +54,9 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          # Also hides the account ID inside derived values (ECR URL, site bucket name),
+          # which secret masking alone does not catch.
+          mask-aws-account-id: true
 
       - uses: hashicorp/setup-terraform@v3
         with:
