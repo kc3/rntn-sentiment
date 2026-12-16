@@ -100,9 +100,12 @@ curl -s localhost:8000/api/predict -H 'content-type: application/json' \
 1. **Bootstrap once, with your own credentials:** `make bootstrap`. This creates the Terraform
    state bucket and an IAM role that only this repository's `production` environment and
    `main` branch can assume through GitHub OIDC.
-2. **Copy the printed variables into the repo:**
+2. **Copy the outputs into the repo.** The role ARN and state bucket name contain your account
+   ID, so they go in as secrets (masked in the public Actions logs); only the region is a
+   plain variable:
+   `terraform -chdir=infra/bootstrap output -raw github_secrets | gh secret set -f -`,
    `terraform -chdir=infra/bootstrap output -raw github_variables | gh variable set -f -`,
-   and optionally `gh variable set ALERT_EMAIL --body you@example.com` for the budget alarm.
+   and optionally `gh secret set ALERT_EMAIL --body you@example.com` for the budget alarm.
 3. **Tag a release:** `git tag v1.0.0 && git push --tags`. The deploy workflow builds the image,
    applies Terraform, publishes the page, and smoke-tests the live URL.
 

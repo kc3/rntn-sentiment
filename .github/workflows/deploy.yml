@@ -1,8 +1,11 @@
 name: Deploy
 
 # Deploys on version tags (git tag v1.0.0 && git push --tags) or by hand.
-# Needs repository variables from `terraform output github_variables` in infra/bootstrap:
-#   AWS_REGION, AWS_ROLE_ARN, TF_STATE_BUCKET   and optionally ALERT_EMAIL
+# Needs, from `terraform output` in infra/bootstrap:
+#   repository variable AWS_REGION
+#   secrets AWS_ROLE_ARN, TF_STATE_BUCKET and optionally ALERT_EMAIL
+#   (secrets, not variables: the repo is public and variables print unmasked in the logs;
+#    both values contain the AWS account ID)
 on:
   push:
     tags: ["v*"]
@@ -25,7 +28,7 @@ jobs:
     env:
       TF_IN_AUTOMATION: "1"
       TF_VAR_region: ${{ vars.AWS_REGION }}
-      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
       # Unique per run: ECR tags are immutable, so re-running a deploy must not reuse a tag.
       TF_VAR_image_tag: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
     defaults:
@@ -49,7 +52,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
       - uses: hashicorp/setup-terraform@v3
@@ -59,7 +62,7 @@ jobs:
       - name: terraform init
         run: >
           terraform init -input=false
-          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
           -backend-config="region=${{ vars.AWS_REGION }}"
 
       - name: Create the ECR repository first (the Lambda needs an image to exist)
